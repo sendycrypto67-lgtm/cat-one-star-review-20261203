@@ -3,9 +3,10 @@
 # Writes the cat's one-star review to /output/entry.txt.
 #
 # The gate (sealed scorer): /output/entry.txt must be UTF-8 text of
-# 1 to 130 characters, not only white space. This program checks the
-# gate before writing, so a bad text can never reach the judge. The
-# output is a fixed string, so repeated runs write byte-identical files.
+# 1 to 130 characters, not only white space, on a single line. This
+# program checks the gate before writing, so a bad text can never
+# reach the judge. The output is a fixed string, so repeated runs
+# write byte-identical files.
 #
 # Run: python3 main.py  (grader runs python3.13, stdlib only)
 
@@ -32,7 +33,8 @@ def main():
     text = REVIEW.strip()
 
     # Gate check, same as the sealed scorer: 1 to 130 characters,
-    # not only white space.
+    # not only white space, and a single line -- the brief's gate
+    # requires one line, so any line break is rejected here too.
     if not 1 <= len(text) <= MAX_CHARS:
         raise SystemExit(
             "gate failed: entry is %d characters, must be 1 to %d"
@@ -40,6 +42,8 @@ def main():
         )
     if not text.strip():
         raise SystemExit("gate failed: entry is only white space")
+    if "\n" in text or "\r" in text:
+        raise SystemExit("gate failed: entry must be a single line")
 
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
